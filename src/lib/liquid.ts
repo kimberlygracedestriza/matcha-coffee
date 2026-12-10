@@ -14,7 +14,7 @@ export type MorphDir = 1 | -1; // 1 = next (enters from the right), -1 = previou
 export const easeInOut = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-export const bell = (t: number) => Math.pow(Math.sin(Math.PI * Math.min(Math.max(t, 0), 1)), 0.8);
+export const bell = (t: number) => Math.pow(Math.max(Math.sin(Math.PI * Math.min(Math.max(t, 0), 1)), 0), 0.8);
 
 export function front(mode: MorphMode, t: number, p: number, time: number): number {
   const e = easeInOut(t);

@@ -31,8 +31,9 @@ float noise(vec2 p){
 }
 float fbm(vec2 p){ float v = 0.0; float a = 0.5; for(int i=0;i<4;i++){ v += a*noise(p); p *= 2.03; a *= 0.5; } return v; }
 
-float easeInOut(float t){ return t < 0.5 ? 4.0*t*t*t : 1.0 - pow(-2.0*t + 2.0, 3.0) / 2.0; }
-float bellf(float t){ return pow(sin(3.14159265 * clamp(t, 0.0, 1.0)), 0.8); }
+float easeInOut(float t){ return t < 0.5 ? 4.0*t*t*t : 1.0 - pow(max(-2.0*t + 2.0, 0.0), 3.0) / 2.0; }
+// max() guards pow(): some GPUs return sin(PI) as a tiny negative, and pow(negative) is NaN (renders black)
+float bellf(float t){ return pow(max(sin(3.14159265 * clamp(t, 0.0, 1.0)), 0.0), 0.8); }
 
 float frontf(float p){
   float e = easeInOut(uT); float b = bellf(uT);
