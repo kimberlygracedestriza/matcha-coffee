@@ -12,9 +12,14 @@ export type MorphMode = 0 | 1; // 0 = sideways liquid wipe, 1 = signature pour t
 export type MorphDir = 1 | -1; // 1 = next (enters from the right), -1 = previous
 
 export const easeInOut = (t: number) =>
-  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(Math.max(-2 * t + 2, 0), 3) / 2;
 
-export const bell = (t: number) => Math.pow(Math.max(Math.sin(Math.PI * Math.min(Math.max(t, 0), 1)), 0), 0.8);
+/** Rises and falls over the morph; exactly 0 at both ends. Mirrors bellf() in the shader. */
+export const bell = (t: number) => {
+  if (t <= 0 || t >= 1) return 0;
+  const x = Math.max(Math.sin(Math.PI * t), 0);
+  return x * (1.6 - 0.6 * x);
+};
 
 export function front(mode: MorphMode, t: number, p: number, time: number): number {
   const e = easeInOut(t);

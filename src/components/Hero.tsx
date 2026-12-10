@@ -275,6 +275,13 @@ export default function Hero({ onReady }: { onReady: (api: HeroAPI) => void }) {
         onUpdate: () => {
           if (s.gl) s.gl.t = s.morph.t;
         },
+        // the sweep is done: hand the shader its resting state straight away
+        onComplete: () => {
+          if (s.gl) {
+            s.gl.from = s.toPal;
+            s.gl.t = 0;
+          }
+        },
       }, MORPH_START);
 
       // 1. anticipation: the glass leans away from the incoming liquid, then settles
@@ -473,6 +480,12 @@ export default function Hero({ onReady }: { onReady: (api: HeroAPI) => void }) {
             if (fbNew.current) fbNew.current.style.clipPath = clipPolygon(1, 1, s.morph.t, s.time, true);
           }
           drawRibbon();
+        },
+        onComplete: () => {
+          if (s.gl) {
+            s.gl.from = s.toPal;
+            s.gl.t = 0;
+          }
         },
       }, fromVideo ? 0.6 : 0.05);
       tl.to(head, { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: 1.1, ease: "expo.out", stagger: { each: 0.05, from: "center" } }, fromVideo ? 1.1 : 0.45);

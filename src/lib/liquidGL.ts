@@ -31,9 +31,14 @@ float noise(vec2 p){
 }
 float fbm(vec2 p){ float v = 0.0; float a = 0.5; for(int i=0;i<4;i++){ v += a*noise(p); p *= 2.03; a *= 0.5; } return v; }
 
-float easeInOut(float t){ return t < 0.5 ? 4.0*t*t*t : 1.0 - pow(max(-2.0*t + 2.0, 0.0), 3.0) / 2.0; }
-// max() guards pow(): some GPUs return sin(PI) as a tiny negative, and pow(negative) is NaN (renders black)
-float bellf(float t){ return pow(max(sin(3.14159265 * clamp(t, 0.0, 1.0)), 0.0), 0.8); }
+float easeInOut(float t){ float k = max(-2.0*t + 2.0, 0.0); return t < 0.5 ? 4.0*t*t*t : 1.0 - k*k*k / 2.0; }
+// No pow() here: some GPUs return sin(PI) as a tiny negative and pow(negative) is NaN,
+// which painted the whole background black. Outside (0, 1) the bell is exactly zero.
+float bellf(float t){
+  if (t <= 0.0 || t >= 1.0) return 0.0;
+  float x = max(sin(3.14159265 * t), 0.0);
+  return x * (1.6 - 0.6 * x);
+}
 
 float frontf(float p){
   float e = easeInOut(uT); float b = bellf(uT);
@@ -66,6 +71,14 @@ void main(){
   if (uMode > 0.5) { s = uv.y; p = uv.x; flow = vec2(0.0, 1.0); }
   else if (uDir > 0.0) { s = 1.0 - uv.x; p = uv.y; flow = vec2(-1.0, 0.0); }
   else { s = uv.x; p = uv.y; flow = vec2(1.0, 0.0); }
+
+  // settled states: no front, no ribbon; draw the resting background directly
+  if (uT <= 0.0 || uT >= 1.0) {
+    vec3 rest = uT >= 1.0 ? scene(uv, uToA, uToB) : scene(uv, uFromA, uFromB);
+    rest += (hash(uv * uRes + fract(uTime) * 61.0) - 0.5) * 0.028;
+    gl_FragColor = vec4(rest, 1.0);
+    return;
+  }
 
   float b = bellf(uT);
   float f = frontf(p);
